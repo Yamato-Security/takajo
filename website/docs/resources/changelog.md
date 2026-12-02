@@ -3,7 +3,7 @@
 !!! info
     This page mirrors the project [`CHANGELOG.md`](https://github.com/Yamato-Security/takajo/blob/main/CHANGELOG.md). See the [Releases page](https://github.com/Yamato-Security/takajo/releases) for downloads.
 
-## 2.17.0 [xxxx/xx/xx]
+## 2.17.0 [2026/12/02] - Momoji Release
 
 **Enhancements:**
 

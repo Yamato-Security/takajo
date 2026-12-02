@@ -1,6 +1,6 @@
 # Changes
 
-## 2.17.0 [xxxx/xx/xx]
+## 2.17.0 [2026/12/02] - Momoji Release
 
 **Enhancements:**
 
