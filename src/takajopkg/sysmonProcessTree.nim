@@ -66,9 +66,6 @@ proc moveProcessObjectToChild(mvSource: processObject,
             var c = childProc
             moveProcessObjectToChild(mvSource, c, output.children[i])
 
-proc isGUID(processGuid: string): bool =
-    return processGuid.contains(re2"^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$")
-
 proc createProcessObj(jsonLine: JsonNode, isParent: bool): processObject =
     var foundProcTbl = initTable[string, string]()
     if isParent:
@@ -81,8 +78,8 @@ proc createProcessObj(jsonLine: JsonNode, isParent: bool): processObject =
                            timeStamp: "N/A",
                            procName: foundProcTbl["ParentImage"],
                            processID: $jsonLine["Details"]["ParentPID"].getInt(),
-                           processGUID: jsonLine["Details"][
-                                   "ParentPGUID"].getStr("N/A"),
+                           processGUID: normalizeGuid(jsonLine["Details"][
+                                   "ParentPGUID"].getStr("N/A")),
                            parentProcessGUID: "N/A",
                            cmdline: "",
                            parentCmdline: "")
@@ -95,8 +92,8 @@ proc createProcessObj(jsonLine: JsonNode, isParent: bool): processObject =
             timeStamp: jsonLine["Timestamp"].getStr("N/A"),
             procName: jsonLine["Details"]["Proc"].getStr("N/A"),
             processID: foundProcTbl["PID"],
-            processGUID: jsonLine["Details"]["PGUID"].getStr("N/A"),
-            parentProcessGUID: jsonLine["Details"]["ParentPGUID"].getStr("N/A"),
+            processGUID: normalizeGuid(jsonLine["Details"]["PGUID"].getStr("N/A")),
+            parentProcessGUID: normalizeGuid(jsonLine["Details"]["ParentPGUID"].getStr("N/A")),
             cmdline: jsonLine["Details"]["Cmdline"].getStr("N/A"),
             parentCmdline: jsonLine["Details"]["ParentCmdline"].getStr("N/A"))
 
@@ -105,9 +102,11 @@ proc sysmonProcessTree(output: string = "", processGuid: string,
     let startTime = epochTime()
     checkArgs(quiet, timeline, "informational")
 
-    if not isGUID(processGuid):
+    if not isGuid(processGuid):
         echo "The format of the Process GUID specified with the -p option is invalid. Please specify a valid Process GUID."
         quit(1)
+    # Timelines may have GUIDs with or without braces, so compare them in one form.
+    let processGuid = normalizeGuid(processGuid)
 
     echo ""
     echo "Running the Process Tree module"
@@ -133,8 +132,8 @@ proc sysmonProcessTree(output: string = "", processGuid: string,
             # This assumes info level events are enabled and there won't be more than one Sysmon 1 event for a process.
             if channel == "Sysmon" and eventId == 1 and (ruleTitle ==
                     "Proc Exec" or ruleTitle == "Proc Exec (Sysmon Alert)"):
-                if jsonLine["Details"]["PGUID"].getStr("N/A") in passGuid or
-                        jsonLine["Details"]["ParentPGUID"].getStr("N/A") in passGuid:
+                if normalizeGuid(jsonLine["Details"]["PGUID"].getStr("N/A")) in passGuid or
+                        normalizeGuid(jsonLine["Details"]["ParentPGUID"].getStr("N/A")) in passGuid:
                     let obj = createProcessObj(jsonLine, false)
                     if procFoundCount == 0:
                         let parentObj = createProcessObj(jsonLine, true)
@@ -164,7 +163,7 @@ proc sysmonProcessTree(output: string = "", processGuid: string,
     var parentsKey = ""
     for i in countdown(len(parentsProcStocks) - 1, 0):
         let jsonLine = parseJson(parentsProcStocks[i])
-        if jsonLine["Details"]["PGUID"].getStr("N/A") in passGuid:
+        if normalizeGuid(jsonLine["Details"]["PGUID"].getStr("N/A")) in passGuid:
             let obj = createProcessObj(jsonLine, false)
             let child = stockedProcObjTbl[parentPGUIDTbl[obj.processGUID]]
             passGuid.incl(obj.processGUID)
@@ -174,7 +173,7 @@ proc sysmonProcessTree(output: string = "", processGuid: string,
             parentPGUIDTbl[obj.parentProcessGUID] = obj.processGUID
             parentsKey = obj.processGUID
             oldestProc = obj
-            if jsonLine["Details"]["ParentPGUID"].getStr("N/A") in passGuid:
+            if normalizeGuid(jsonLine["Details"]["ParentPGUID"].getStr("N/A")) in passGuid:
                 let parentObj = createProcessObj(jsonLine, true)
                 stockedProcObjTbl[parentObj.processGUID] = parentObj
                 stockedProcObjTbl[parentObj.processGUID].children.add(obj)

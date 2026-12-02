@@ -6,6 +6,10 @@
 
 - Added a command line timeline to the `sysmon-process-tree` command. (#305) (@fukusuket)
 
+**Bug Fixes:**
+
+- The `sysmon-process-tree` command did not work with timelines from Hayabusa 4.5.1 and later, which output process GUIDs in braces (for example `{365ABB72-3D4A-5CEB-0000-0010FA93FD00}`). The `-p` option now accepts a process GUID with or without braces, in upper or lower case, and works with timelines from both older and newer versions of Hayabusa. (#314) (@YamatoSecurity)
+
 ## 2.16.1 [2026/05/09] - Golden Week Release
 
 **Bug Fixes:**

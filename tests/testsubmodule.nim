@@ -39,3 +39,23 @@ test "csv file path import":
 test "check getYMLLists":
   let expect = @["1.yml"]
   check getTargetExtFileLists("./tests", ".yml", false) == expect
+
+test "check isGuid":
+  check isGuid("365ABB72-3D4A-5CEB-0000-0010FA93FD00")
+  check isGuid("{365ABB72-3D4A-5CEB-0000-0010FA93FD00}")
+  check isGuid("{365abb72-3d4a-5ceb-0000-0010fa93fd00}")
+  check not isGuid("")
+  check not isGuid("N/A")
+  check not isGuid("{365ABB72-3D4A-5CEB-0000-0010FA93FD00")
+  check not isGuid("365ABB72-3D4A-5CEB-0000-0010FA93FD00}")
+  check not isGuid("{{365ABB72-3D4A-5CEB-0000-0010FA93FD00}}")
+  check not isGuid("365ABB72-3D4A-5CEB-0000-0010FA93FD0G")
+
+test "check normalizeGuid":
+  let expect = "{365ABB72-3D4A-5CEB-0000-0010FA93FD00}"
+  check normalizeGuid("365ABB72-3D4A-5CEB-0000-0010FA93FD00") == expect
+  check normalizeGuid("{365ABB72-3D4A-5CEB-0000-0010FA93FD00}") == expect
+  check normalizeGuid("365abb72-3d4a-5ceb-0000-0010fa93fd00") == expect
+  check normalizeGuid("{365abb72-3d4a-5ceb-0000-0010fa93fd00}") == expect
+  check normalizeGuid("N/A") == "N/A"
+  check normalizeGuid("") == ""

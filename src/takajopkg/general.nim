@@ -340,6 +340,24 @@ proc extractDomain*(domain: string): string =
 proc isLocalIP*(ip: string): bool =
     return ip == "127.0.0.1" or ip == "-" or ip == "::1"
 
+proc stripGuidBraces(guid: string): string =
+    if guid.len >= 2 and guid[0] == '{' and guid[^1] == '}':
+        return guid[1 .. ^2]
+    return guid
+
+proc isGuid*(guid: string): bool =
+    ## Accepts a GUID with or without braces, in upper or lower case.
+    return stripGuidBraces(guid).contains(re2"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
+
+proc normalizeGuid*(guid: string): string =
+    ## Returns a GUID in upper case with braces, the way Windows shows it
+    ## (for example `{365ABB72-3D4A-5CEB-0000-0010FA93FD00}`), so that GUIDs compare equal
+    ## whichever way they were written. Newer Hayabusa versions output GUIDs with braces and
+    ## older versions output them without. Strings that are not GUIDs are returned unchanged.
+    if isGuid(guid):
+        return "{" & stripGuidBraces(guid).toUpperAscii() & "}"
+    return guid
+
 proc isJsonConvertible*(timeline: string): bool =
     var
         file: File
