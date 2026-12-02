@@ -59,3 +59,16 @@ test "check normalizeGuid":
   check normalizeGuid("{365abb72-3d4a-5ceb-0000-0010fa93fd00}") == expect
   check normalizeGuid("N/A") == "N/A"
   check normalizeGuid("") == ""
+
+test "GUID validation checks every digit, separator and brace":
+  let guid = "365ABB72-3D4A-5CEB-0000-0010FA93FD00"
+  for i in 0 ..< guid.len:
+    var invalid = guid
+    invalid[i] = if guid[i] == '-': '0' else: '-'
+    for value in [invalid, "{" & invalid & "}"]:
+      check not isGuid(value)
+      check normalizeGuid(value) == value
+  for value in ["{" & guid & "]", "[" & guid & "}", guid & "\n", guid & "0"]:
+    check not isGuid(value)
+    check normalizeGuid(value) == value
+  check normalizeGuid("{365Abb72-3d4A-5ceB-0000-0010fA93Fd00}") == "{" & guid & "}"
