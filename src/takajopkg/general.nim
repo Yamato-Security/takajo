@@ -340,6 +340,37 @@ proc extractDomain*(domain: string): string =
 proc isLocalIP*(ip: string): bool =
     return ip == "127.0.0.1" or ip == "-" or ip == "::1"
 
+func isGuid*(guid: string): bool =
+    ## A GUID has 32 ASCII hex digits and four hyphens, optionally enclosed in braces.
+    let braced = guid.len == 38
+    if braced:
+        if guid[0] != '{' or guid[^1] != '}':
+            return false
+    elif guid.len != 36:
+        return false
+    let start = ord(braced)
+    for i in 0 ..< 36:
+        let c = guid[start + i]
+        if i in {8, 13, 18, 23}:
+            if c != '-': return false
+        elif c notin HexDigits:
+            return false
+    return true
+
+func normalizeGuid*(guid: string): string =
+    ## Return uppercase, braced GUIDs for tree keys and output. Keep other values verbatim.
+    if not isGuid(guid):
+        return guid
+    if guid.len == 38:
+        for c in guid:
+            if c in {'a'..'f'}: return guid.toUpperAscii()
+        return guid
+    result = newString(38)
+    result[0] = '{'
+    for i, c in guid:
+        result[i + 1] = c.toUpperAscii()
+    result[^1] = '}'
+
 proc isJsonConvertible*(timeline: string): bool =
     var
         file: File

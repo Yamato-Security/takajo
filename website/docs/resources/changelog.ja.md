@@ -3,11 +3,15 @@
 !!! info "情報"
     このページはプロジェクトの [`CHANGELOG.md`](https://github.com/Yamato-Security/takajo/blob/main/CHANGELOG-Japanese.md) を反映したものです。ダウンロードは [リリースページ](https://github.com/Yamato-Security/takajo/releases) をご覧ください。
 
-## 2.17.0 [xxxx/xx/xx]
+## 2.17.0 [2026/12/02] - Momoji Release
 
 **改善:**
 
 - `sysmon-process-tree`コマンドにコマンドラインのタイムラインを追加した。 (#305) (@fukusuket)
+
+**バグ修正:**
+
+- Hayabusa 4.5.1以降はプロセスGUIDを波括弧付きで出力するため（例：`{365ABB72-3D4A-5CEB-0000-0010FA93FD00}`）、`sysmon-process-tree`コマンドがそのタイムラインで動作しなかった。`-p`オプションには波括弧の有無や大文字・小文字に関係なくプロセスGUIDを指定でき、新旧どちらのHayabusaのタイムラインでも動作するようになった。 (#314) (@YamatoSecurity)
 
 ## 2.16.1 [2026/05/09] - Golden Week Release
 
