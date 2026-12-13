@@ -2,7 +2,7 @@
 
 ## `extract-scriptblocks` command
 
-Extracts and reassemles PowerShell EID 4104 script block logs.
+Extracts and reassembles PowerShell EID 4104 script block logs. Windows PowerShell records are saved in the `WinPwSh` subdirectory and PowerShell Core records in `PwShCore`. The `Channel` column in `Summary.csv` identifies the corresponding directory.
 
 > Note: The PowerShell scripts are best opened as `.ps1` files with code syntax highlighting but we use the `.txt` extension in order to prevent any accidental running of malicious code.
 
